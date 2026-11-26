@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/api.ts","./src/main.tsx","./src/vite-env.d.ts","./src/auth/authgate.tsx","./src/auth/roles.ts","./src/components/common.tsx","./src/features/admin/usermanagement.tsx","./src/features/invoices/invoicedialogs.tsx","./src/features/invoices/invoicetable.tsx","./src/features/invoices/presentation.ts"],"version":"5.9.3"}
