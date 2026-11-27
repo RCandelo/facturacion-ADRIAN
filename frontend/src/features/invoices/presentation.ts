@@ -38,8 +38,28 @@ export const statusNext: Partial<Record<InvoiceStatus, { status: InvoiceStatus; 
   FILED: { status: "CLOSED", label: "Cerrar expediente" }
 };
 
-export const formatMoney = (amount: number, currency = "EUR") =>
-  new Intl.NumberFormat("es-ES", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
+export const getGlobalCurrency = () => {
+  if (typeof window !== "undefined") {
+    return localStorage.getItem("sgtf_default_currency") || "USD";
+  }
+  return "USD";
+};
+
+export const setGlobalCurrency = (currency: string) => {
+  if (typeof window !== "undefined") {
+    localStorage.setItem("sgtf_default_currency", currency);
+    window.dispatchEvent(new Event("sgtf_currency_change"));
+  }
+};
+
+export const formatMoney = (amount: number, currency?: string) => {
+  const curr = currency || getGlobalCurrency();
+  return new Intl.NumberFormat("es-ES", {
+    style: "currency",
+    currency: curr,
+    maximumFractionDigits: 2
+  }).format(amount);
+};
 
 export const formatDate = (date: string) => {
   const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);

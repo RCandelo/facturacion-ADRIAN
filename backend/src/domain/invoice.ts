@@ -14,7 +14,7 @@ export const createInvoiceSchema = z.object({
   purchaseOrderNumber: z.string().trim().max(100).optional().default(""),
   deliveryNoteNumber: z.string().trim().max(100).optional().default(""),
   amount: z.coerce.number().positive().max(999999999999),
-  currency: z.string().trim().length(3).transform((value) => value.toUpperCase()).default("EUR"),
+  currency: z.string().trim().length(3).transform((value) => value.toUpperCase()).default("USD"),
   supplier: z.string().trim().min(1).max(180),
   workDescription: z.string().trim().min(1).max(5000),
   zone: z.string().trim().max(120).optional().default(""),

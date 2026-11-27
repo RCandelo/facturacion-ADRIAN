@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import AuthGate from "./auth/AuthGate";
+import { ToastProvider } from "./components/common/Toast";
 import "./styles.css";
 
 const rootElement = document.getElementById("root");
@@ -8,6 +9,8 @@ if (!rootElement) throw new Error("No se encontró el elemento raíz de la aplic
 
 ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
-    <AuthGate />
+    <ToastProvider>
+      <AuthGate />
+    </ToastProvider>
   </React.StrictMode>
 );

@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS invoice_records (
   purchase_order_number VARCHAR(100),
   delivery_note_number VARCHAR(100),
   amount NUMERIC(14, 2) NOT NULL CHECK (amount >= 0),
-  currency CHAR(3) NOT NULL DEFAULT 'EUR',
+  currency CHAR(3) NOT NULL DEFAULT 'USD',
   supplier VARCHAR(180) NOT NULL,
   work_description TEXT NOT NULL,
   reception_date DATE,
@@ -76,3 +76,20 @@ CREATE TABLE IF NOT EXISTS user_identities (
 
 CREATE INDEX IF NOT EXISTS user_identities_app_user_idx
   ON user_identities (app_user_id);
+
+CREATE TABLE IF NOT EXISTS documents (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  invoice_record_id UUID NOT NULL REFERENCES invoice_records(id) ON DELETE CASCADE,
+  document_type VARCHAR(40) NOT NULL CHECK (document_type IN ('ALBARAN', 'PEDIDO', 'FACTURA_PDF', 'CORREO', 'ACTA', 'OTRO')),
+  original_filename VARCHAR(255) NOT NULL,
+  file_storage_path TEXT NOT NULL,
+  mime_type VARCHAR(100) NOT NULL,
+  file_size_bytes BIGINT NOT NULL,
+  extracted_metadata JSONB NOT NULL DEFAULT '{}'::JSONB,
+  ocr_confidence_score NUMERIC(5,2),
+  processing_status VARCHAR(32) NOT NULL DEFAULT 'COMPLETADO',
+  uploaded_by VARCHAR(180) NOT NULL DEFAULT 'Usuario actual',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS documents_invoice_idx ON documents (invoice_record_id, created_at DESC);

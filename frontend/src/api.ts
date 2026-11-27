@@ -37,6 +37,32 @@ export interface AuditEvent {
   createdAt: string;
 }
 
+export type DocumentType = "ALBARAN" | "PEDIDO" | "FACTURA_PDF" | "CORREO" | "ACTA" | "OTRO";
+
+export interface ExtractedMetadata {
+  purchaseOrderNumber?: string;
+  deliveryNoteNumber?: string;
+  amount?: number;
+  currency?: string;
+  receptionDate?: string;
+  confidenceScore?: number;
+  textSnippet?: string;
+}
+
+export interface InvoiceDocument {
+  id: string;
+  invoiceId: string;
+  documentType: DocumentType;
+  filename: string;
+  mimeType: string;
+  size: number;
+  processingStatus: string;
+  extractedMetadata?: ExtractedMetadata;
+  ocrConfidenceScore?: number;
+  uploadedBy: string;
+  createdAt: string;
+}
+
 export interface Metrics {
   active: number;
   finance_queue: number;
@@ -44,6 +70,24 @@ export interface Metrics {
   needs_attention: number;
   filed: number;
   in_review: number;
+}
+
+export type SLASeverity = "CRITICAL" | "HIGH" | "MEDIUM";
+
+export interface SLAAlertItem {
+  id: string;
+  invoiceId: string;
+  code: string;
+  projectName: string;
+  clientName: string;
+  status: InvoiceStatus;
+  amount: number;
+  currency: string;
+  hoursElapsed: number;
+  slaTargetHours: number;
+  severity: SLASeverity;
+  message: string;
+  updatedAt: string;
 }
 
 export interface ManagedUser {
@@ -120,5 +164,55 @@ export const api = {
   }) => request<Invoice>(`/invoices/${id}/finance-register`, {
     method: "POST",
     body: JSON.stringify(data)
-  })
+  }),
+  getInvoiceDocuments: (invoiceId: string) =>
+    request<InvoiceDocument[]>(`/invoices/${invoiceId}/documents`),
+  uploadInvoiceDocument: async (invoiceId: string, file: File, documentType: DocumentType): Promise<InvoiceDocument> => {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("documentType", documentType);
+
+    const response = await fetch(`${API_URL}/invoices/${invoiceId}/documents`, {
+      method: "POST",
+      body: formData,
+      credentials: "include"
+    });
+
+    if (!response.headers.get("content-type")?.includes("application/json")) {
+      throw new Error(`Error en el servidor al subir el archivo (HTTP ${response.status}).`);
+    }
+
+    const result = (await response.json()) as ApiResponse<InvoiceDocument>;
+    if (!response.ok || !result.success) {
+      throw new ApiError(result.message || "Error al subir documento.", response.status, result.errorCode);
+    }
+    return result.data;
+  },
+  deleteDocument: (documentId: string) =>
+    request<{ message: string }>(`/documents/${documentId}`, { method: "DELETE" }),
+  getDocumentDownloadUrl: (documentId: string) =>
+    `${API_URL}/documents/${documentId}/download`,
+  applyDocumentExtraction: (
+    invoiceId: string,
+    data: {
+      purchaseOrderNumber?: string;
+      deliveryNoteNumber?: string;
+      amount?: number;
+      currency?: string;
+      receptionDate?: string;
+    }
+  ) =>
+    request<Invoice>(`/invoices/${invoiceId}/apply-extraction`, {
+      method: "POST",
+      body: JSON.stringify(data)
+    }),
+  getSLAAlerts: () => request<SLAAlertItem[]>("/dashboard/alerts"),
+  getExportCsvUrl: (params?: { status?: string; client?: string; dateFrom?: string; dateTo?: string }) => {
+    const query = new URLSearchParams();
+    if (params?.status) query.set("status", params.status);
+    if (params?.client) query.set("client", params.client);
+    if (params?.dateFrom) query.set("dateFrom", params.dateFrom);
+    if (params?.dateTo) query.set("dateTo", params.dateTo);
+    return `${API_URL}/reports/export-csv?${query.toString()}`;
+  }
 };

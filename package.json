@@ -1,6 +1,7 @@
 {
   "name": "sgtf-platform",
   "private": true,
+  "type": "module",
   "workspaces": [
     "frontend",
     "backend"

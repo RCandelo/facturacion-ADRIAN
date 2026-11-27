@@ -1,476 +1,287 @@
-# Documento de Arquitectura Técnica y Guía Maestra del Sistema
+# Documento de Arquitectura Técnica del Sistema
 
 ## Sistema de Gestión y Trazabilidad de Facturación (SGTF)
 
 ---
 
-# 1. Arquitectura Técnica Global
+## 1. Arquitectura Técnica Global
 
-## 1.1 Diagrama de Arquitectura del Sistema (C4 Container)
+El sistema **SGTF** está concebido bajo una arquitectura escalable, modular y desacoplada, orientada al despliegue nativo en la nube (**Vercel Serverless Monorepo** y **PostgreSQL en Neon**). Se rige estrictamente por la **Guía Maestra de Desarrollo** (`AGENTS.md`), garantizando separación de responsabilidades, componentes menores a 300 líneas y cero alertas nativas (`alert/confirm`).
+
+### 1.1 Diagrama de Contenedores y Componentes (C4 Container)
 
 ```mermaid
 flowchart TB
-    subgraph ClientLayer ["Capa de Presentación (Frontend)"]
-        SPA["SPA (React + TypeScript + Vite)"]
-        DocViewer["Visor Documental Integrado"]
-        StateStore["Estado Global (Zustand / TanStack Query)"]
-        UIComponents["Design System Reutilizable (Modales, Toasts, DataTables)"]
+    subgraph ClientLayer ["Capa Frontend (SPA Modular - React 19 + Vite + Tailwind CSS v4)"]
+        Navbar["Navbar + Centro de Notificaciones SLA"]
+        Sidebar["Sidebar de Navegación Dinámica con Contadores"]
+        Pages["Páginas Modulares (Dashboard, Expedientes, Finanzas, Proyectos, Clientes, Reportes, Usuarios, Configuración)"]
+        UIModals["Modales Accesibles (ApplyExtractionModal, ConfirmModal, InvoiceDialogs)"]
+        ToastSystem["Sistema Global ToastProvider (useToast)"]
+        APIClient["Cliente HTTP Centralizado (src/api.ts)"]
     end
 
-    subgraph APIGateway ["Capa de Entrada y Seguridad"]
-        Nginx["Reverse Proxy / Nginx Gateway"]
-        AuthMiddleware["JWT / RBAC Middleware & Rate Limiter"]
+    subgraph GatewayLayer ["Capa de Infraestructura y Enrutamiento (Vercel Serverless)"]
+        VercelCDN["Vercel Edge Network / CDN"]
+        VercelRewrites["Reglas de Reescritura (vercel.json)"]
+        StaticFrontend["Frontend Bundle Estático (/frontend/dist)"]
+        ServerlessHandler["Serverless Handler (/api/index.js)"]
     end
 
-    subgraph BackendCore ["Capa de Lógica de Negocio (Backend Modular)"]
-        Controllers["Controllers (Validación DTO / HTTP)"]
-        Services["Domain Services (Reglas de Negocio, Máquina de Estados)"]
-        Repositories["Repositories (Capa de Acceso a Datos / ORM)"]
-        EventBus["Event Emitter / Background Dispatcher"]
+    subgraph BackendCore ["Capa Backend (Node.js 20+ Express 5 en TypeScript ESM)"]
+        SecurityMW["Middlewares (CORS Dinámico, CSRF Origin Check, Rate Limit, Auth JWT)"]
+        Routes["Rutas Modulares (auth, invoices, documents, dashboard/sla, users, reports)"]
+        Services["Servicios de Dominio (pdf-parser.service, sla.service, export-csv)"]
+        Domain["Reglas de Dominio (invoice.ts, access.ts, password.ts, session.ts)"]
+        DBPool["Pool PostgreSQL Neon (pool.ts con SSL y límites serverless)"]
     end
 
-    subgraph WorkersLayer ["Capa de Procesamiento Asíncrono (Workers)"]
-        Queue["Message Queue (BullMQ / Redis)"]
-        OCRWorker["Worker OCR / Extracción IA Documental (Tesseract / LLM Vision)"]
-        NotificationWorker["Worker de Notificaciones (Email, WebSockets, Teams)"]
-        SLAWorker["Worker Cron Monitor de SLAs y Vencimientos"]
+    subgraph PersistenceLayer ["Capa de Persistencia (PostgreSQL en Neon AWS)"]
+        DBTables[("Tablas: invoices, invoice_audit_events, app_users, user_identities, documents")]
+        TempStorage[("Almacenamiento Temporal: /tmp en Serverless / uploads local")]
     end
 
-    subgraph PersistenceLayer ["Capa de Persistencia y Almacenamiento"]
-        Database[("PostgreSQL 16 - Base de Datos Relacional")]
-        RedisCache[("Redis 7 - Caché, Sesiones & Colas")]
-        ObjectStorage[("MinIO / AWS S3 / Azure Blob - Almacenamiento Documental")]
-    end
-
-    SPA --> Nginx
-    Nginx --> AuthMiddleware
-    AuthMiddleware --> Controllers
-    Controllers --> Services
-    Services --> Repositories
-    Repositories --> Database
-    Services --> EventBus
-    EventBus --> Queue
-    Queue --> OCRWorker
-    Queue --> NotificationWorker
-    Queue --> SLAWorker
-    OCRWorker --> ObjectStorage
-    OCRWorker --> Database
-    NotificationWorker --> RedisCache
+    ClientLayer --> VercelCDN
+    VercelCDN --> StaticFrontend
+    VercelCDN --> VercelRewrites
+    VercelRewrites --> ServerlessHandler
+    ServerlessHandler --> SecurityMW
+    SecurityMW --> Routes
+    Routes --> Services
+    Services --> Domain
+    Domain --> DBPool
+    Services --> TempStorage
+    DBPool --> DBTables
 ```
 
 ---
 
-## 1.2 Flujo de Datos y Eventos (Secuencia de Procesamiento OCR y Facturación)
+## 2. Flujo de Datos y Eventos
+
+### 2.1 Flujo de Ingesta Documental y Extracción Asistida (PDF Parser)
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor JP as Jefe de Proyecto
     participant UI as Frontend (SPA)
-    participant API as Backend (API REST)
-    participant S3 as Storage (S3/MinIO)
-    participant Queue as Redis / BullMQ
-    participant OCR as OCR/IA Worker
-    participant DB as PostgreSQL
+    participant API as Backend (Serverless /api)
+    participant Parser as PDF Parser Service
+    participant DB as Neon PostgreSQL
     actor FIN as Finanzas
 
-    JP->>UI: Sube PDF de Albarán / Correo
-    UI->>API: POST /api/v1/invoices/:id/documents (Multipart)
-    API->>S3: Almacena archivo binario
-    API->>DB: Inserta registro documento (Estado: PROCESANDO)
-    API->>Queue: Encola Job (PROCESS_DOCUMENT_OCR)
-    API-->>UI: 202 Accepted { documentId, status: "PROCESANDO" }
-    
-    Queue->>OCR: Procesa PDF / Imagen
-    OCR->>OCR: Ejecuta extracción de texto + LLM parsing estructurado
-    OCR->>DB: Actualiza metadatos extraídos + confianza
-    OCR->>API: Emite evento WebSocket (DOCUMENT_PARSED)
-    API-->>UI: Notificación en tiempo real con datos extraídos
-    
-    JP->>UI: Revisa y confirma campos (Side-by-Side Viewer)
+    JP->>UI: Sube soporte en PDF (Albarán / Pedido)
+    UI->>API: POST /api/v1/invoices/:id/documents (Multipart / Multer)
+    API->>API: Almacena temporalmente en /tmp (Serverless seguro)
+    API->>Parser: Ejecuta parsePdfDocument(buffer)
+    Parser->>Parser: Extrae texto digital, regex heurístico (PO, Albarán, Importe, Fechas)
+    Parser-->>API: Retorna Metadatos Extraídos (Score de confianza)
+    API->>DB: Inserta registro en tabla documents
+    API-->>UI: 201 Created { document, extractedMetadata }
+    UI->>JP: Despliega ApplyExtractionModal con campos detectados
+    JP->>UI: Confirma "Aplicar al Expediente"
+    UI->>API: POST /api/v1/invoices/:id/documents/:docId/apply-extraction
+    API->>DB: Actualiza campos en invoices y genera auditoría
+    API-->>UI: 200 OK + Toast de confirmación
+
     JP->>UI: Clic en "Enviar a Finanzas"
-    UI->>API: POST /api/v1/invoices/:id/transition (Action: SEND_TO_FINANCE)
-    API->>DB: Valida montos y actualiza estado a ENVIADO_FINANZAS
-    API->>DB: Inserta registro en tabla de Auditoría
-    API->>Queue: Encola Job (NOTIFY_FINANCE_TEAM)
-    
-    FIN->>UI: Visualiza expediente en Bandeja de Finanzas
-    FIN->>UI: Aprueba y registra Factura y Radicado
-    UI->>API: POST /api/v1/invoices/:id/finance-approval
-    API->>DB: Actualiza estado a FACTURADO / RADICADO
-    API-->>UI: 200 OK + Toast de éxito
+    UI->>API: POST /api/v1/invoices/:id/transition (SENT_TO_FINANCE)
+    API->>DB: Valida campos requeridos e inserta evento de auditoría
+    API-->>UI: 200 OK (Estado: SENT_TO_FINANCE)
+
+    Note over FIN,API: Monitoreo en tiempo real (SLA Service)
+    FIN->>UI: Alerta visual en Campana de Notificaciones (Navbar)
+    FIN->>UI: Abre Bandeja de Finanzas y filtra por prioridad
+    FIN->>UI: Registra Factura legal y Radicado
+    UI->>API: POST /api/v1/invoices/:id/transition (INVOICED / FILED)
+    API->>DB: Actualiza estado y tiempos de ciclo
 ```
 
 ---
 
-# 2. Estructura de Código del Proyecto
+## 3. Estructura Real del Código del Proyecto
 
-La estructura respeta estrictamente los principios de modularidad, separación de responsabilidades y la **Guía Maestra de Desarrollo**.
+La estructura implementada cumple con la separación estricta entre Frontend, Backend y Despliegue:
 
 ```text
-sgtf-platform/
+facturacion-ADRIAN/
+├── api/                            # Entrypoint Serverless para Vercel
+│   └── index.js                    # Handler ESM que delega en backend/dist/app.js
 ├── backend/
 │   ├── src/
-│   │   ├── config/             # Variables de entorno, conexiones a DB, Redis, Storage
-│   │   │   ├── database.ts
-│   │   │   ├── redis.ts
-│   │   │   └── storage.ts
-│   │   ├── controllers/        # Controladores HTTP (Manejo de Request/Response)
-│   │   │   ├── auth.controller.ts
-│   │   │   ├── invoice.controller.ts
-│   │   │   ├── delivery-note.controller.ts
-│   │   │   ├── document.controller.ts
-│   │   │   ├── dashboard.controller.ts
-│   │   │   └── audit.controller.ts
-│   │   ├── services/           # Lógica pura de negocio y máquinas de estado
-│   │   │   ├── invoice.service.ts
-│   │   │   ├── state-machine.service.ts
-│   │   │   ├── document-parser.service.ts
-│   │   │   ├── notification.service.ts
-│   │   │   └── sla-monitor.service.ts
-│   │   ├── repositories/       # Consultas y transacciones a Base de Datos
-│   │   │   ├── invoice.repository.ts
-│   │   │   ├── delivery-note.repository.ts
-│   │   │   ├── document.repository.ts
-│   │   │   └── audit.repository.ts
-│   │   ├── models/             # Interfaces, DTOs y Esquemas de Entidad
-│   │   │   ├── invoice.entity.ts
-│   │   │   ├── delivery-note.entity.ts
-│   │   │   ├── document.entity.ts
-│   │   │   └── audit-log.entity.ts
-│   │   ├── routes/             # Enrutadores Express / Fastify
-│   │   │   ├── index.ts
-│   │   │   ├── invoice.routes.ts
-│   │   │   ├── document.routes.ts
-│   │   │   └── report.routes.ts
-│   │   ├── middlewares/        # Autenticación, RBAC, Error Handler centralizado
-│   │   │   ├── auth.middleware.ts
-│   │   │   ├── rbac.middleware.ts
-│   │   │   ├── rate-limit.middleware.ts
-│   │   │   └── error.middleware.ts
-│   │   ├── validators/         # Esquemas de validación (Zod / Joi)
-│   │   │   ├── invoice.validator.ts
-│   │   │   └── document.validator.ts
-│   │   ├── utils/              # Funciones auxiliares puras y compartidas
-│   │   │   ├── date.util.ts
-│   │   │   ├── currency.util.ts
-│   │   │   └── response.util.ts
-│   │   ├── workers/            # Consumidores de cola (BullMQ / Cron)
-│   │   │   ├── ocr.worker.ts
-│   │   │   └── notification.worker.ts
-│   │   └── tests/              # Pruebas unitarias e integración
-│   │       ├── unit/
-│   │       └── integration/
+│   │   ├── auth/                   # Autenticación, JWT cookies, hashing scrypt y RBAC
+│   │   │   ├── providers/          # Proveedores de identidad (local-password)
+│   │   │   ├── auth.middleware.ts  # Middleware de sesión y validación de roles
+│   │   │   ├── password.ts         # Funciones hash y verificación de contraseñas
+│   │   │   └── session.ts          # Tokens JWT firmados con jose y cookies SameSite
+│   │   ├── config/
+│   │   │   └── env.ts              # Carga segura de variables de entorno (.env y cloud)
+│   │   ├── db/
+│   │   │   ├── bootstrap-admin.ts  # Inicialización de cuenta ADMIN
+│   │   │   ├── migrate.ts          # Migrador de base de datos SQL
+│   │   │   ├── pool.ts             # Pool PostgreSQL con SSL y optimización serverless
+│   │   │   ├── schema.sql          # DDL de tablas y restricciones relacionales
+│   │   │   └── seed.ts             # Datos iniciales y expedientes de demostración
+│   │   ├── domain/                 # Lógica pura del negocio y validación
+│   │   │   ├── access.ts           # Definición de roles (JP, FINANZAS, PMO, ADMIN)
+│   │   │   └── invoice.ts          # Esquemas Zod, máquina de estados y mapeo de datos
+│   │   ├── routes/                 # Controladores y endpoints REST
+│   │   │   ├── auth.routes.ts      # Login, logout, sesión activa
+│   │   │   ├── dashboard.routes.ts # Métricas KPI, alertas SLA y exportador CSV BOM
+│   │   │   ├── documents.routes.ts # Subida, descarga, visor y extracción de PDFs
+│   │   │   ├── invoices.routes.ts  # CRUD de expedientes y transiciones de estado
+│   │   │   └── users.routes.ts     # Gestión de usuarios y asignación de roles
+│   │   ├── services/               # Servicios de lógica especializada
+│   │   │   ├── pdf-parser.service.ts # Lector digital de PDFs y expresiones regulares
+│   │   │   └── sla.service.ts      # Cálculo dinámico de tiempos y alertas de cuello de botella
+│   │   ├── app.ts                  # Configuración de Express, CORS, CSRF y middleware
+│   │   └── server.ts               # Servidor HTTP para ejecución local
 │   ├── package.json
 │   └── tsconfig.json
 │
 ├── frontend/
 │   ├── src/
-│   │   ├── pages/              # Vistas principales del sistema
-│   │   │   ├── DashboardPage.tsx
-│   │   │   ├── ProjectManagerInboxPage.tsx
-│   │   │   ├── FinanceInboxPage.tsx
-│   │   │   ├── InvoiceDetailPage.tsx
-│   │   │   ├── ReportsPage.tsx
-│   │   │   └── NotFoundPage.tsx
-│   │   ├── components/         # Componentes modulares y reutilizables
-│   │   │   ├── common/
-│   │   │   │   ├── Button/
-│   │   │   │   ├── Modal/
-│   │   │   │   ├── Toast/
-│   │   │   │   ├── DataTable/
-│   │   │   │   ├── LoadingSpinner/
-│   │   │   │   └── StatusBadge/
-│   │   │   ├── invoices/
-│   │   │   │   ├── InvoiceForm.tsx
-│   │   │   │   ├── InvoiceTimeline.tsx
-│   │   │   │   ├── DocumentSideBySideViewer.tsx
-│   │   │   │   ├── RejectionReasonModal.tsx
-│   │   │   │   └── FinanceApprovalModal.tsx
-│   │   │   └── layout/
-│   │   │       ├── Navbar.tsx
-│   │   │       ├── Sidebar.tsx
-│   │   │       └── PageHeader.tsx
-│   │   ├── layouts/            # Layouts base (MainLayout, AuthLayout)
-│   │   │   └── MainLayout.tsx
-│   │   ├── services/           # Clientes HTTP hacia el backend
-│   │   │   ├── api.client.ts
-│   │   │   ├── invoice.service.ts
-│   │   │   ├── document.service.ts
-│   │   │   └── dashboard.service.ts
-│   │   ├── hooks/              # Custom Hooks reutilizables
-│   │   │   ├── useInvoices.ts
-│   │   │   ├── useToast.ts
-│   │   │   ├── useModal.ts
-│   │   │   └── usePermissions.ts
-│   │   ├── stores/             # Gestión de estado global (Zustand)
-│   │   │   ├── auth.store.ts
-│   │   │   └── toast.store.ts
-│   │   ├── routes/             # Configuración de rutas y guards de autenticación
-│   │   │   └── AppRoutes.tsx
-│   │   ├── utils/              # Formateadores, helpers y constantes de UI
-│   │   │   ├── formatters.ts
-│   │   │   └── constants.ts
-│   │   └── styles/             # Variables CSS globales y temas (Design Tokens)
-│   │       └── index.css
+│   │   ├── auth/                   # Estado de sesión y tipos de usuario autenticado
+│   │   ├── components/
+│   │   │   ├── common/             # Componentes compartidos y reutilizables
+│   │   │   │   ├── ConfirmModal.tsx# Modal accesible de confirmación (reemplaza confirm())
+│   │   │   │   └── Toast.tsx       # Sistema de toasts y notificaciones
+│   │   │   └── layout/             # Shell visual y navegación
+│   │   │       ├── MainLayout.tsx  # Layout unificado con sidebar y navbar
+│   │   │       ├── Navbar.tsx      # Barra superior con fecha y usuario
+│   │   │       ├── NotificationDropdown.tsx # Centro interactivo de notificaciones SLA
+│   │   │       └── Sidebar.tsx     # Menú lateral con badges reactivos
+│   │   ├── features/
+│   │   │   ├── admin/              # Panel de administración de usuarios
+│   │   │   └── invoices/           # Módulos específicos de expedientes
+│   │   │       ├── ApplyExtractionModal.tsx # Modal de confirmación de extracción PDF
+│   │   │       ├── InvoiceDialogs.tsx       # Diálogos de creación, edición y soporte
+│   │   │       └── presentation.ts          # Formateadores de estado, moneda y fecha
+│   │   ├── pages/                  # Vistas independientes de la aplicación
+│   │   │   ├── ClientsPage.tsx     # Agrupación y métricas por cliente
+│   │   │   ├── DashboardPage.tsx   # Panel ejecutivo de control, KPIs y monitor SLA
+│   │   │   ├── FinancePage.tsx     # Bandeja de entrada especializada para Finanzas
+│   │   │   ├── InvoicesPage.tsx    # Listado general de expedientes con filtros
+│   │   │   ├── ProjectsPage.tsx    # Indicadores consolidados por proyecto
+│   │   │   ├── ReportsPage.tsx     # Informes avanzados y exportador CSV con filtros
+│   │   │   ├── SettingsPage.tsx    # Configuración de plataforma y divisa predeterminada
+│   │   │   └── UsersPage.tsx       # Vista RBAC de gestión de usuarios
+│   │   ├── types/
+│   │   │   └── navigation.ts       # Enrutamiento interno y tipado de páginas
+│   │   ├── api.ts                  # Cliente API con tipos e interfaces TypeScript
+│   │   ├── App.tsx                 # Coordinador principal de páginas y modales
+│   │   └── main.tsx                # Entrada React 19 con ToastProvider global
 │   ├── package.json
 │   ├── vite.config.ts
 │   └── tsconfig.json
 │
-├── docker-compose.yml
-├── .env.example
-└── README.md
+├── vercel.json                     # Configuración de despliegue en Vercel
+├── package.json                    # Workspace monorepo raíz
+├── Guia_Despliegue.md              # Manual de despliegue paso a paso
+├── Variables_Entorno.md            # Catálogo de variables de entorno
+└── Changelog.md                    # Registro de cambios por versión
 ```
 
 ---
 
-# 3. Modelo de Datos Relacional (PostgreSQL)
+## 4. Modelo de Datos Relacional (PostgreSQL)
 
 ```mermaid
 erDiagram
-    USERS ||--o{ INVOICE_RECORDS : "crea / gestiona"
-    CLIENTS ||--o{ PROJECTS : "tiene"
-    PROJECTS ||--o{ INVOICE_RECORDS : "pertenece"
-    INVOICE_RECORDS ||--o{ DELIVERY_NOTES : "contiene"
-    INVOICE_RECORDS ||--o{ DOCUMENTS : "adjunta"
-    INVOICE_RECORDS ||--o{ AUDIT_LOGS : "registra historial"
-    INVOICE_RECORDS ||--o{ INVOICE_ITEMS : "desglosa"
+    app_users ||--o{ user_identities : "tiene identidades"
+    app_users ||--o{ invoices : "responsable JP / Finanzas"
+    app_users ||--o{ invoice_audit_events : "ejecuta accion"
+    invoices ||--o{ invoice_audit_events : "registra historial"
+    invoices ||--o{ documents : "contiene soportes"
 
-    USERS {
+    app_users {
         uuid id PK
-        string email
+        string email UK
+        string password_hash
         string full_name
         string role "JP | FINANZAS | PMO | ADMIN"
         boolean is_active
-        timestamp created_at
-    }
-
-    CLIENTS {
-        uuid id PK
-        string tax_id "NIF / NIT / CIF"
-        string business_name
-        string payment_terms "30_DIAS | 60_DIAS"
-        boolean is_active
-    }
-
-    PROJECTS {
-        uuid id PK
-        uuid client_id FK
-        string project_code
-        string name
-        string cost_center
-        uuid manager_id FK
-    }
-
-    INVOICE_RECORDS {
-        uuid id PK
-        string code "PRE-2026-00001"
-        uuid project_id FK
-        uuid client_id FK
-        decimal total_amount
-        decimal tax_amount
-        string currency "EUR | USD | COP"
-        string status "BORRADOR | PENDIENTE_SOPORTES | ENVIADO_FINANZAS | FACTURADO | RADICADO | RECHAZADO"
-        string purchase_order_number
-        string invoice_number
-        string tracking_number "Radicado"
-        timestamp invoice_date
-        timestamp filed_date "Fecha Radicacion"
-        timestamp payment_due_date
-        uuid created_by FK
-        uuid finance_responsible_id FK
+        int session_version
         timestamp created_at
         timestamp updated_at
     }
 
-    DELIVERY_NOTES {
+    user_identities {
         uuid id PK
-        uuid invoice_record_id FK
-        string delivery_note_number "Albarán / HES"
-        decimal amount
-        timestamp reception_date
-        string supplier_provider
-        string zone
-        string period_month
-        string concept
-        string status "PENDIENTE | VALIDADO | RECHAZADO"
-    }
-
-    DOCUMENTS {
-        uuid id PK
-        uuid invoice_record_id FK
-        string document_type "ALBARAN | PEDIDO | FACTURA_PDF | CORREO | ACTA"
-        string original_filename
-        string file_storage_path
-        string mime_type
-        bigint file_size_bytes
-        jsonb extracted_metadata "Datos OCR/IA"
-        decimal ocr_confidence_score
-        string processing_status "PROCESANDO | COMPLETADO | FALLIDO"
+        uuid user_id FK
+        string provider
+        string provider_subject
         timestamp created_at
     }
 
-    AUDIT_LOGS {
+    invoices {
         uuid id PK
-        uuid invoice_record_id FK
+        string invoice_code UK "EXP-YYYY-NNNNN"
+        string project_name
+        string client_name
+        string purchase_order_number "Pedido / PO"
+        string delivery_note_number "Albaran / Remision"
+        numeric amount "Importe"
+        string currency "USD | EUR | COP"
+        string supplier
+        text work_description
+        string zone
+        string service_month "YYYY-MM"
+        string concept
+        string status "DRAFT .. CLOSED"
+        string invoice_number "Numero Factura ERP"
+        string tracking_number "Numero Radicado"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    invoice_audit_events {
+        uuid id PK
+        uuid invoice_id FK
         uuid user_id FK
-        string action "CREATED | STATUS_CHANGE | REJECTED | APPROVED | ATTACHMENT_ADDED"
+        string action
         string previous_state
         string new_state
-        string rejection_reason
-        jsonb change_diff "Campos modificados"
-        string ip_address
+        jsonb details "Motivo rechazo / Cambios"
+        timestamp created_at
+    }
+
+    documents {
+        uuid id PK
+        uuid invoice_record_id FK
+        string document_type "ALBARAN | PEDIDO | FACTURA_PDF | CORREO | ACTA | OTRO"
+        string original_filename
+        string stored_filename
+        string file_path
+        string mime_type
+        int file_size_bytes
+        string processing_status "PENDING | PROCESSED | FAILED"
+        jsonb extracted_metadata "PO, Albaran, Monto, Fechas"
+        numeric ocr_confidence_score
+        string uploaded_by
         timestamp created_at
     }
 ```
 
 ---
 
-# 4. Documentación de API RESTful
+## 5. Medidas de Seguridad y Buenas Prácticas
 
-Todas las respuestas cumplen con el estándar homogéneo establecido:
-
-### Formato de Respuesta Exitosa
-```json
-{
-  "success": true,
-  "data": {},
-  "message": "Operación ejecutada con éxito"
-}
-```
-
-### Formato de Error Homogéneo
-```json
-{
-  "success": false,
-  "message": "Descripción amigable del error para el usuario",
-  "errorCode": "INVOICE_INVALID_STATE_TRANSITION"
-}
-```
-
----
-
-## 4.1 Principales Endpoints
-
-### Módulo de Prefacturas y Facturación
-- `POST /api/v1/invoices`: Crea un borrador de prefactura.
-- `GET /api/v1/invoices`: Lista prefacturas con paginación, filtros de estado, cliente, fechas y búsqueda.
-- `GET /api/v1/invoices/:id`: Obtiene el expediente completo 360° (detalles, albaranes, documentos, timeline).
-- `PUT /api/v1/invoices/:id`: Actualiza datos de la prefactura (sólo en estados editables).
-- `POST /api/v1/invoices/:id/transition`: Ejecuta una transición de estado en la máquina de estados.
-  - Body: `{ "action": "SEND_TO_FINANCE" | "REJECT" | "CANCEL", "reason": "Motivo opcional" }`
-- `POST /api/v1/invoices/:id/finance-register`: Finanzas emite número de factura y radicado.
-  - Body: `{ "invoiceNumber": "F-2026-904", "invoiceDate": "2026-10-08", "trackingNumber": "RAD-55421", "filedDate": "2026-10-09" }`
-
-### Módulo de Documentos y OCR
-- `POST /api/v1/invoices/:id/documents`: Carga archivo PDF/imagen y dispara pipeline de extracción OCR.
-- `GET /api/v1/documents/:id/download`: URL firmada para visualización o descarga segura.
-- `POST /api/v1/documents/:id/ocr-retry`: Reintenta la extracción documental en caso de anomalía.
-
-### Módulo de Dashboard e Indicadores
-- `GET /api/v1/dashboard/metrics`: Totales en pipeline, DSO medio, facturado en el mes actual y distribución por estado.
-- `GET /api/v1/dashboard/alerts`: Registros con alerta de vencimiento de SLA activa.
-
----
-
-# 5. Pipeline de Extracción Documental (Multi-Estrategia Desacoplada)
-
-El sistema implementa el **Patrón Adapter / Strategy**, permitiendo procesar documentos de manera rápida, ligera y sin costos de IA cuando el archivo es un PDF digital estándar, reservando OCR sólo para imágenes o escaneos:
-
-```mermaid
-flowchart TD
-    Upload["Archivo Cargado (.pdf, .eml, .msg, imagen)"] --> Detector{"Tipo de Archivo / Inspección"}
-    
-    %% Estrategia 1: Lector PDF Nativo
-    Detector -->|PDF con Texto Digital| NativePDF["Estrategia 1: Lector PDF Nativo\n(pdf-parse / pdfjs-dist / pdfplumber)"]
-    NativePDF --> TextLayer["Extracción instantánea de texto en memoria"]
-    TextLayer --> RuleEngine["Motor de Reglas / Regex & Plantillas por Cliente"]
-    
-    %% Estrategia 2: Lector de Correos
-    Detector -->|Correo .eml / .msg| EmailParser["Estrategia 2: Parser MIME / Mail\n(mailparser / msg-parser)"]
-    EmailParser --> HeaderBody["Extracción de Asunto, Cuerpo y Metadatos"]
-    HeaderBody --> RuleEngine
-    
-    %% Estrategia 3: OCR Tradicional
-    Detector -->|PDF Escaneado / Imagen| OCRFallback["Estrategia 3: OCR Tradicional\n(Tesseract.js / OCR Engine)"]
-    OCRFallback --> TextLayer
-    
-    RuleEngine --> OutputPayload["Generación de Metadatos Estructurados\n(Pedido, Albarán, Importe, Fechas, Proveedor)"]
-    OutputPayload --> SideBySide["Visualización en Pantalla (Side-by-Side) para Validación JP"]
-```
-
-### Ventajas de la Arquitectura de Extracción:
-1. **Rendimiento Ultrarrápido (< 200 ms):** El 90% de los documentos emitidos por ERPs (SAP, Navision, Oracle) ya contienen capas de texto digital, procesables instantáneamente con `pdf-parse` o `pdfjs`.
-2. **Cero Costes de APIs Externas:** No requiere modelos de lenguaje de pago ni dependencias cloud obligatorias.
-3. **Mantenibilidad y Plantillas por Cliente:** El motor de reglas permite definir expresiones regulares configurables por cliente (ej. Formato de pedido `4500XXXXXX` para cliente A, `OC-YYYY-XXXX` para cliente B).
-4. **Fallback Transparente:** Si el documento no contiene texto vectorial o es una imagen escaneada, el sistema activa automáticamente el motor OCR.
-
----
-
-# 6. Guía de Despliegue e Infraestructura
-
-## 6.1 Requisitos Previos
-- Docker Engine `>= 24.0.0` y Docker Compose `>= v2.20.0`
-- Node.js `>= 20.x LTS`
-- PostgreSQL `>= 16`
-- Redis `>= 7.x`
-- Almacenamiento compatible S3 (MinIO en local o AWS S3 / Azure Blob Storage en producción)
-
-## 6.2 Variables de Entorno (`.env`)
-
-```ini
-# --- APLICACIÓN ---
-NODE_ENV=production
-PORT=4000
-FRONTEND_URL=https://facturacion.applus.com
-
-# --- SEGURIDAD ---
-SESSION_SECRET=<valor aleatorio de al menos 32 bytes>
-BOOTSTRAP_ADMIN_EMAIL=<correo del administrador inicial>
-BOOTSTRAP_ADMIN_PASSWORD=<contraseña temporal de al menos 12 caracteres>
-
-# --- BASE DE DATOS ---
-DATABASE_URL=postgresql://<usuario>:<contraseña>@<host>:5432/<base>?sslmode=require
-
-# --- REDIS & COLAS ---
-REDIS_HOST=redis-cache
-REDIS_PORT=6379
-REDIS_PASSWORD=RedisSecret_2026!
-
-# --- ALMACENAMIENTO DOCUMENTAL (S3 / MINIO) ---
-STORAGE_ENDPOINT=s3.applus.com
-STORAGE_BUCKET=sgtf-documents
-STORAGE_ACCESS_KEY=MINIO_ACCESS_KEY
-STORAGE_SECRET_KEY=MINIO_SECRET_KEY
-STORAGE_USE_SSL=true
-
-# --- MOTOR OCR / IA ---
-OPENAI_API_KEY=sk-proj-xxxxxx
-OCR_ENGINE=LLM_VISION # Opciones: TESSERACT | LLM_VISION | HYBRID
-```
-
-## 6.3 Procedimiento de Despliegue con Docker
-
-1. **Clonar repositorio y preparar entorno:**
-   ```bash
-   git clone https://github.com/applus/sgtf-platform.git
-   cd sgtf-platform
-   cp .env.example .env
-   ```
-
-2. **Ejecutar migraciones y semillero de base de datos:**
-   ```bash
-   docker compose run --rm backend npm run migration:run
-   docker compose run --rm backend npm run seed:run
-   ```
-
-3. **Iniciar los servicios en producción:**
-   ```bash
-   docker compose up -d --build
-   ```
-
-4. **Verificación de Salud (Healthchecks):**
-   ```bash
-   curl -f http://localhost:4000/api/v1/health
-   # Retorna: { "status": "OK", "database": "connected", "redis": "connected" }
-   ```
+1. **Gestión Segura de Sesiones:**
+   - Tokens JWT firmados con clave simétrica `SESSION_SECRET` de al menos 48 bytes.
+   - Almacenamiento en cookie `HttpOnly`, `SameSite: Strict` y flag `Secure: true` en entornos de producción.
+2. **Protección CSRF y Validación de Origen:**
+   - El middleware en `app.ts` valida que las peticiones mutables (`POST`, `PUT`, `PATCH`, `DELETE`) coincidan con el origen autorizado (`FRONTEND_URL`, subdominios `*.vercel.app` o mismo host).
+3. **Manejo Centralizado de Errores:**
+   - Formato estándar de respuesta JSON para toda la API:
+     ```json
+     {
+       "success": false,
+       "message": "Descripción amigable del error",
+       "errorCode": "CODIGO_ERROR"
+     }
+     ```
+4. **Almacenamiento Temporal Serverless:**
+   - Carga segura de documentos en `os.tmpdir()` (`/tmp`) en entornos Vercel / Lambda, garantizando ejecución sin fallos por sistema de archivos de solo lectura.
+5. **Divisa Predeterminada:**
+   - USD (`$`) configurado como moneda estándar en toda la capa de dominio, base de datos y vistas del usuario, con opción de personalización desde la sección de Configuración.
