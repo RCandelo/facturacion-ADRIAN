@@ -7,6 +7,7 @@ import { Navbar } from "./Navbar";
 
 interface MainLayoutProps {
   currentPage: AppPage;
+  subpageTitle?: string;
   onNavigate: (page: AppPage) => void;
   metrics: Metrics | null;
   currentUser: AuthenticatedUser;
@@ -17,6 +18,7 @@ interface MainLayoutProps {
 
 export function MainLayout({
   currentPage,
+  subpageTitle,
   onNavigate,
   metrics,
   currentUser,
@@ -40,6 +42,7 @@ export function MainLayout({
       <div className="min-h-screen lg:pl-[248px]">
         <Navbar
           currentPage={currentPage}
+          subpageTitle={subpageTitle}
           currentUser={currentUser}
           onOpenMobile={() => setMobileOpen(true)}
           onLogout={onLogout}

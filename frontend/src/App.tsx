@@ -14,15 +14,17 @@ import { UsersPage } from "./pages/UsersPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { CreateInvoiceModal, InvoiceDetail } from "./features/invoices/InvoiceDialogs";
 import type { InvoiceFilter } from "./features/invoices/InvoiceTable";
+import { parsePath, buildUrl } from "./routes/routes";
 
 function App({ currentUser, onLogout }: { currentUser: AuthenticatedUser; onLogout: () => Promise<void> }) {
-  const [currentPage, setCurrentPage] = useState<AppPage>("DASHBOARD");
+  const initialRoute = useMemo(() => parsePath(window.location.pathname), []);
+  const [currentPage, setCurrentPage] = useState<AppPage>(initialRoute.page);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
-  const [activeFilter, setActiveFilter] = useState<InvoiceFilter>("ALL");
+  const [activeFilter, setActiveFilter] = useState<InvoiceFilter>((initialRoute.filter as InvoiceFilter) || "ALL");
   const [createOpen, setCreateOpen] = useState(false);
   const [selected, setSelected] = useState<Invoice | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -52,6 +54,29 @@ function App({ currentUser, onLogout }: { currentUser: AuthenticatedUser; onLogo
     return () => window.clearTimeout(timer);
   }, [loadData]);
 
+  // Sincronización inicial y navegación por historial (Botones Atrás / Adelante del navegador)
+  useEffect(() => {
+    if (initialRoute.id) {
+      void openInvoiceById(initialRoute.id);
+    }
+
+    const onPopState = () => {
+      const parsed = parsePath(window.location.pathname);
+      setCurrentPage(parsed.page);
+      if (parsed.filter) {
+        setActiveFilter(parsed.filter as InvoiceFilter);
+      }
+      if (parsed.id) {
+        void openInvoiceById(parsed.id);
+      } else {
+        setSelected(null);
+      }
+    };
+
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
   const filteredInvoices = useMemo(
     () =>
       activeFilter === "ALL"
@@ -62,10 +87,18 @@ function App({ currentUser, onLogout }: { currentUser: AuthenticatedUser; onLogo
     [activeFilter, invoices]
   );
 
+  const closeSelectedInvoice = () => {
+    setSelected(null);
+    const targetUrl = buildUrl(currentPage, { filter: activeFilter });
+    if (window.location.pathname !== targetUrl) {
+      window.history.pushState({}, "", targetUrl);
+    }
+  };
+
   async function changeStatus(invoice: Invoice, targetStatus: InvoiceStatus, reason?: string) {
     try {
       await api.transition(invoice.id, targetStatus, reason);
-      setSelected(null);
+      closeSelectedInvoice();
       await loadData();
     } catch (actionError) {
       setError(actionError instanceof Error ? actionError.message : "No se pudo actualizar el expediente.");
@@ -74,6 +107,10 @@ function App({ currentUser, onLogout }: { currentUser: AuthenticatedUser; onLogo
 
   async function openInvoice(invoice: Invoice) {
     setSelected(invoice);
+    const targetUrl = buildUrl("INVOICES", { id: invoice.id });
+    if (window.location.pathname !== targetUrl) {
+      window.history.pushState({}, "", targetUrl);
+    }
     try {
       setSelected(await api.getInvoice(invoice.id));
     } catch (detailError) {
@@ -85,16 +122,25 @@ function App({ currentUser, onLogout }: { currentUser: AuthenticatedUser; onLogo
     try {
       const inv = await api.getInvoice(id);
       setSelected(inv);
+      const targetUrl = buildUrl("INVOICES", { id });
+      if (window.location.pathname !== targetUrl) {
+        window.history.pushState({}, "", targetUrl);
+      }
     } catch (detailError) {
       setError(detailError instanceof Error ? detailError.message : "No se pudo cargar el detalle del expediente.");
     }
   }
 
-  const navigateTo = (page: AppPage, filter?: string) => {
+  const navigateTo = (page: AppPage, filter?: string, subpage?: string) => {
     if (page === "INVOICES" && filter) {
       setActiveFilter(filter as InvoiceFilter);
     }
     setCurrentPage(page);
+    setSelected(null);
+    const targetUrl = buildUrl(page, { filter, subpage });
+    if (window.location.pathname !== targetUrl) {
+      window.history.pushState({}, "", targetUrl);
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -102,12 +148,15 @@ function App({ currentUser, onLogout }: { currentUser: AuthenticatedUser; onLogo
     setSearch(searchQuery);
     setActiveFilter("ALL");
     setCurrentPage("INVOICES");
+    setSelected(null);
+    window.history.pushState({}, "", "/expedientes");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
     <MainLayout
       currentPage={currentPage}
+      subpageTitle={selected ? (selected.code || "Detalle") : undefined}
       onNavigate={navigateTo}
       metrics={metrics}
       currentUser={currentUser}
@@ -205,10 +254,10 @@ function App({ currentUser, onLogout }: { currentUser: AuthenticatedUser; onLogo
         <InvoiceDetail
           invoice={selected}
           roles={currentUser.roles}
-          onClose={() => setSelected(null)}
+          onClose={closeSelectedInvoice}
           onTransition={changeStatus}
           onRegistered={async () => {
-            setSelected(null);
+            closeSelectedInvoice();
             await loadData();
           }}
           onInvoiceUpdated={async (updated) => {

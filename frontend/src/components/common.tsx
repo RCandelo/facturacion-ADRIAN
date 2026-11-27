@@ -3,18 +3,40 @@ import { X } from "lucide-react";
 import type { InvoiceStatus } from "../api";
 import { statusClassName, statusNames } from "../features/invoices/presentation";
 
-export function NavItem({ icon, label, active = false, count, onClick, disabled = false }: {
+export function NavItem({ icon, label, active = false, count, onClick, disabled = false, href }: {
   icon: ReactNode;
   label: string;
   active?: boolean;
   count?: number;
   onClick?: () => void;
   disabled?: boolean;
+  href?: string;
 }) {
-  return <button onClick={onClick} disabled={disabled} title={disabled ? "Disponible en una próxima iteración" : undefined} className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs transition ${active ? "bg-white/10 font-medium text-white" : "text-slate-400 hover:bg-white/[0.06] hover:text-slate-200"} disabled:cursor-not-allowed disabled:opacity-50`}>
-    <span className={active ? "text-applus-500" : ""}>{icon}</span><span className="flex-1">{label}</span>
-    {count !== undefined && count > 0 && <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] text-slate-300">{count}</span>}
-  </button>;
+  return (
+    <a
+      href={href || "#"}
+      onClick={(e) => {
+        if (disabled) {
+          e.preventDefault();
+          return;
+        }
+        if (onClick) {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+      title={disabled ? "Disponible en una próxima iteración" : undefined}
+      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs transition ${
+        active ? "bg-white/10 font-medium text-white" : "text-slate-400 hover:bg-white/[0.06] hover:text-slate-200"
+      } ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
+    >
+      <span className={active ? "text-applus-500" : ""}>{icon}</span>
+      <span className="flex-1">{label}</span>
+      {count !== undefined && count > 0 && (
+        <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] text-slate-300">{count}</span>
+      )}
+    </a>
+  );
 }
 
 export function MetricCard({ title, value, detail, icon, tone }: {

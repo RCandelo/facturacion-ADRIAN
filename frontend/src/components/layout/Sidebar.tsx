@@ -7,6 +7,7 @@ import type { Metrics } from "../../api";
 import type { AuthenticatedUser } from "../../auth/roles";
 import { roleNames } from "../../auth/roles";
 import { NavItem } from "../common";
+import { ROUTE_MAP } from "../../routes/routes";
 
 interface SidebarProps {
   currentPage: AppPage;
@@ -78,12 +79,14 @@ export function Sidebar({
             <NavItem
               icon={<LayoutDashboard size={17} />}
               label="Resumen"
+              href={ROUTE_MAP.DASHBOARD.path}
               active={currentPage === "DASHBOARD"}
               onClick={() => handleNav("DASHBOARD")}
             />
             <NavItem
               icon={<FileText size={17} />}
               label="Expedientes"
+              href={ROUTE_MAP.INVOICES.path}
               count={metrics?.active}
               active={currentPage === "INVOICES"}
               onClick={() => handleNav("INVOICES")}
@@ -91,6 +94,7 @@ export function Sidebar({
             <NavItem
               icon={<CircleDollarSign size={17} />}
               label="Bandeja de Finanzas"
+              href={ROUTE_MAP.FINANCE.path}
               count={metrics?.finance_queue}
               active={currentPage === "FINANCE"}
               onClick={() => handleNav("FINANCE")}
@@ -98,18 +102,21 @@ export function Sidebar({
             <NavItem
               icon={<BriefcaseBusiness size={17} />}
               label="Proyectos"
+              href={ROUTE_MAP.PROJECTS.path}
               active={currentPage === "PROJECTS"}
               onClick={() => handleNav("PROJECTS")}
             />
             <NavItem
               icon={<Users size={17} />}
               label="Clientes"
+              href={ROUTE_MAP.CLIENTS.path}
               active={currentPage === "CLIENTS"}
               onClick={() => handleNav("CLIENTS")}
             />
             <NavItem
               icon={<Activity size={17} />}
               label="Informes y Reportes"
+              href={ROUTE_MAP.REPORTS.path}
               active={currentPage === "REPORTS"}
               onClick={() => handleNav("REPORTS")}
             />
@@ -121,6 +128,7 @@ export function Sidebar({
           <NavItem
             icon={<Settings2 size={17} />}
             label="Configuración"
+            href={ROUTE_MAP.SETTINGS.path}
             active={currentPage === "SETTINGS"}
             onClick={() => handleNav("SETTINGS")}
           />
@@ -128,6 +136,7 @@ export function Sidebar({
             <NavItem
               icon={<Users size={17} />}
               label="Usuarios y Accesos"
+              href={ROUTE_MAP.USERS.path}
               active={currentPage === "USERS"}
               onClick={() => handleNav("USERS")}
             />

@@ -5,6 +5,7 @@ import { NotificationDropdown } from "./NotificationDropdown";
 
 interface NavbarProps {
   currentPage: AppPage;
+  subpageTitle?: string;
   currentUser: AuthenticatedUser;
   onOpenMobile: () => void;
   onLogout: () => Promise<void>;
@@ -24,6 +25,7 @@ const pageTitles: Record<AppPage, string> = {
 
 export function Navbar({
   currentPage,
+  subpageTitle,
   currentUser,
   onOpenMobile,
   onLogout,
@@ -56,6 +58,12 @@ export function Navbar({
         <div className="hidden text-xs text-slate-400 sm:block">
           SGTF <span className="mx-2 text-slate-300">/</span>{" "}
           <span className="font-medium text-slate-700">{pageTitles[currentPage]}</span>
+          {subpageTitle && (
+            <>
+              <span className="mx-2 text-slate-300">/</span>
+              <span className="font-semibold text-applus-600">{subpageTitle}</span>
+            </>
+          )}
         </div>
       </div>
 

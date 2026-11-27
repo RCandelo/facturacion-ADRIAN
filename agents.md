@@ -80,11 +80,33 @@ frontend/
 │   ├── services/     # Clientes de API y llamadas HTTP centralizadas
 │   ├── hooks/        # Custom hooks para lógica y estado reutilizable
 │   ├── stores/       # Manejo de estado global (Zustand / Context)
-│   ├── routes/       # Configuración de enrutamiento (React Router)
+│   ├── routes/       # Configuración de enrutamiento y definición de URLs
 │   ├── utils/        # Funciones de ayuda y formato
 │   └── styles/       # Estilos globales y tokens de diseño
 └── public/
 ```
+
+#### Estructura de URLs, Enrutamiento Semántico y Subcarpetas
+* **ESTRICTAMENTE PROHIBIDO:**
+  * Aplicaciones donde toda la navegación ocurra en la URL raíz (`/`) sin reflejar la ubicación en la barra de direcciones del navegador.
+  * Ocultar la jerarquía de navegación tras vistas monolíticas o pantallas sin URL propia.
+* **OBLIGATORIO (Estructura Jerárquica de URLs):**
+  Toda aplicación debe estructurar su navegación siguiendo la jerarquía estándar:
+  ```text
+  [PROTOCOLO]://[SUBDOMINIO].[DOMINIO].[TLD]/[SUBCARPETA]/[PÁGINA_O_RECURSO]
+  Ejemplo: https://app.minegocio.com/expedientes/detalle
+           https://app.minegocio.com/finanzas/bandeja
+           https://app.minegocio.com/reportes/exportar
+           https://app.minegocio.com/configuracion/general
+  ```
+  1. **Protocolo:** `https://` obligatorio en producción.
+  2. **Dominio / Subdominio:** Identificador de la aplicación o entorno (`app.`, `admin.`, etc.).
+  3. **Subcarpeta (Categoría / Módulo Funcional):** Representa el módulo o sección funcional principal (ej. `/expedientes`, `/finanzas`, `/reportes`, `/proyectos`, `/usuarios`, `/configuracion`).
+  4. **Página / Subpágina (Recurso o Acción Específica):** Representa la vista específica, ficha de detalle, formulario o acción concreta (ej. `/expedientes/nuevo`, `/expedientes/:id`, `/finanzas/bandeja`, `/reportes/exportar`, `/configuracion/general`).
+* **Sincronización de Navegación (Deep Linking y Persistencia):**
+  * La URL en el navegador debe sincronizarse en cada cambio de sección o apertura de expedientes (`window.history.pushState` / enrutador).
+  * El usuario debe poder copiar la URL completa con su subcarpeta/subpágina y compartirla, abriendo exactamente la misma vista al abrir el enlace.
+  * Compatibilidad obligatoria con los botones **Atrás** y **Adelante** del navegador (`popstate`).
 
 #### Experiencia de Usuario (UI/UX)
 * **ESTRICTAMENTE PROHIBIDO:** `alert()`, `confirm()`, `prompt()`.
