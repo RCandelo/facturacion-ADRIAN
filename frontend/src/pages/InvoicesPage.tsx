@@ -43,7 +43,7 @@ export function InvoicesPage({
         {canCreate && (
           <button
             onClick={onOpenCreate}
-            className="inline-flex items-center gap-2 rounded-lg bg-applus-500 px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm shadow-orange-900/10 transition hover:bg-applus-600"
+            className="inline-flex items-center gap-2 rounded-lg bg-invoice-500 px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm shadow-orange-900/10 transition hover:bg-invoice-600"
           >
             <Plus size={16} strokeWidth={2.5} /> Nueva prefactura
           </button>

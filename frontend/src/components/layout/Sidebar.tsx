@@ -52,16 +52,16 @@ export function Sidebar({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col bg-applus-dark text-white transition-transform lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col bg-invoice-dark text-white transition-transform lg:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="flex h-[76px] items-center gap-3 border-b border-white/10 px-6">
-          <div className="grid h-9 w-9 place-items-center rounded-lg bg-applus-500 text-sm font-bold tracking-tight">
+          <div className="grid h-9 w-9 place-items-center rounded-lg bg-invoice-500 text-sm font-bold tracking-tight">
             A+
           </div>
           <div>
-            <div className="text-[13px] font-semibold tracking-wide">APPLUS+</div>
+            <div className="text-[13px] font-semibold tracking-wide">invoice+</div>
             <div className="mt-0.5 text-[10px] tracking-[0.18em] text-slate-400">
               GESTIÓN FINANCIERA
             </div>
@@ -145,7 +145,7 @@ export function Sidebar({
 
         <div className="mt-auto border-t border-white/10 p-4">
           <div className="flex items-center gap-3 rounded-xl bg-white/[0.06] p-3">
-            <div className="grid h-9 w-9 place-items-center rounded-full bg-applus-100 text-xs font-semibold text-applus-900">
+            <div className="grid h-9 w-9 place-items-center rounded-full bg-invoice-100 text-xs font-semibold text-invoice-900">
               {initials}
             </div>
             <div className="min-w-0 flex-1">

@@ -61,7 +61,7 @@ export function InvoiceTable({
                   <td className="whitespace-nowrap px-4 py-4 text-xs font-semibold text-slate-700">{formatMoney(invoice.amount, invoice.currency)}</td>
                   <td className="whitespace-nowrap px-4 py-4"><StatusPill status={invoice.status} /></td>
                   <td className="whitespace-nowrap px-4 py-4 text-xs text-slate-500">{formatDate(invoice.createdAt)}</td>
-                  <td className="whitespace-nowrap px-5 py-4 text-right"><button onClick={(event) => { event.stopPropagation(); onOpenInvoice(invoice); }} className="rounded-md px-2 py-1.5 text-[11px] font-medium text-applus-700 hover:bg-applus-50">Ver detalle</button></td>
+                  <td className="whitespace-nowrap px-5 py-4 text-right"><button onClick={(event) => { event.stopPropagation(); onOpenInvoice(invoice); }} className="rounded-md px-2 py-1.5 text-[11px] font-medium text-invoice-700 hover:bg-invoice-50">Ver detalle</button></td>
                 </tr>
               ))}
         </tbody>

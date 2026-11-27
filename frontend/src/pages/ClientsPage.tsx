@@ -123,7 +123,7 @@ export function ClientsPage({ invoices, onNavigateToInvoices }: ClientsPageProps
             <div className="mt-5 border-t border-slate-100 pt-3">
               <button
                 onClick={() => onNavigateToInvoices(cli.name)}
-                className="inline-flex w-full items-center justify-between text-xs font-semibold text-applus-600 hover:text-applus-700"
+                className="inline-flex w-full items-center justify-between text-xs font-semibold text-invoice-600 hover:text-invoice-700"
               >
                 <span>Ver expedientes de {cli.name}</span>
                 <ArrowRight size={14} />

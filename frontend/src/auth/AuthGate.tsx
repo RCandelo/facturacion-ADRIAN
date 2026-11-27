@@ -59,7 +59,7 @@ export default function AuthGate() {
       <section className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-7 shadow-sm">
         <h1 className="text-lg font-semibold">Acceso no asignado</h1>
         <p className="mt-2 text-sm text-slate-600">Tu cuenta no tiene un rol SGTF activo. Solicita acceso al administrador.</p>
-        <button onClick={() => void logout()} className="mt-5 rounded-lg bg-applus-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-applus-600">Cerrar sesión</button>
+        <button onClick={() => void logout()} className="mt-5 rounded-lg bg-invoice-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-invoice-600">Cerrar sesión</button>
       </section>
     </main>;
   }
@@ -71,20 +71,20 @@ export default function AuthGate() {
   return <main className="grid min-h-screen place-items-center bg-slate-50 p-6 text-slate-900">
     <section className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-7 shadow-sm">
       <div className="mb-6 flex items-center gap-3">
-        <div className="grid h-10 w-10 place-items-center rounded-lg bg-applus-500 text-sm font-bold text-white">A+</div>
+        <div className="grid h-10 w-10 place-items-center rounded-lg bg-invoice-500 text-sm font-bold text-white">A+</div>
         <div><h1 className="text-lg font-semibold">SGTF</h1><p className="text-xs text-slate-500">Gestión financiera</p></div>
       </div>
       <form onSubmit={submit} className="space-y-4">
         <label className="block">
           <span className="mb-1.5 block text-xs font-medium text-slate-600">Correo electrónico</span>
-          <input type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-applus-500" />
+          <input type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-invoice-500" />
         </label>
         <label className="block">
           <span className="mb-1.5 block text-xs font-medium text-slate-600">Contraseña</span>
-          <input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-applus-500" />
+          <input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-invoice-500" />
         </label>
         {error && <p role="alert" className="rounded-md bg-rose-50 px-3 py-2 text-xs text-rose-700">{error}</p>}
-        <button disabled={submitting} className="w-full rounded-lg bg-applus-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-applus-600 disabled:opacity-60">
+        <button disabled={submitting} className="w-full rounded-lg bg-invoice-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-invoice-600 disabled:opacity-60">
           {submitting ? "Ingresando…" : "Iniciar sesión"}
         </button>
       </form>

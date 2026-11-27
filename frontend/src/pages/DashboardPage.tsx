@@ -69,7 +69,7 @@ export function DashboardPage({
         {canCreate && (
           <button
             onClick={onOpenCreate}
-            className="inline-flex items-center gap-2 rounded-lg bg-applus-500 px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm shadow-orange-900/10 transition hover:bg-applus-600"
+            className="inline-flex items-center gap-2 rounded-lg bg-invoice-500 px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm shadow-orange-900/10 transition hover:bg-invoice-600"
           >
             <Plus size={16} strokeWidth={2.5} /> Nueva prefactura
           </button>
@@ -147,7 +147,7 @@ export function DashboardPage({
             </span>
             <button
               onClick={() => onNavigate("REPORTS")}
-              className="font-semibold text-applus-600 hover:text-applus-700"
+              className="font-semibold text-invoice-600 hover:text-invoice-700"
             >
               Ver reporte detallado →
             </button>
@@ -222,7 +222,7 @@ export function DashboardPage({
             {slaAlerts.length > 4 && (
               <button
                 onClick={() => onNavigate("INVOICES")}
-                className="font-semibold text-applus-600 hover:text-applus-700 text-[11px]"
+                className="font-semibold text-invoice-600 hover:text-invoice-700 text-[11px]"
               >
                 Ver todas ({slaAlerts.length}) →
               </button>
@@ -240,7 +240,7 @@ export function DashboardPage({
           </div>
           <button
             onClick={() => onNavigate("INVOICES")}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-applus-600 hover:text-applus-700"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-invoice-600 hover:text-invoice-700"
           >
             Ver bandeja completa <ArrowRight size={14} />
           </button>

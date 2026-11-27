@@ -83,19 +83,19 @@ export function UserManagement({ currentUserId, onLogout }: {
     <form onSubmit={createUser} className="mt-5 grid gap-3 rounded-lg bg-slate-50 p-4 md:grid-cols-[1.2fr_1.2fr_1fr_auto] md:items-end">
       <label className="block">
         <span className="mb-1.5 block text-[11px] font-medium text-slate-600">Correo</span>
-        <input type="email" autoComplete="off" required maxLength={320} value={email} onChange={(event) => setEmail(event.target.value)} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs outline-none focus:border-applus-500" />
+        <input type="email" autoComplete="off" required maxLength={320} value={email} onChange={(event) => setEmail(event.target.value)} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs outline-none focus:border-invoice-500" />
       </label>
       <label className="block">
         <span className="mb-1.5 block text-[11px] font-medium text-slate-600">Contraseña inicial</span>
-        <input type="password" autoComplete="new-password" required minLength={12} maxLength={200} value={password} onChange={(event) => setPassword(event.target.value)} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs outline-none focus:border-applus-500" />
+        <input type="password" autoComplete="new-password" required minLength={12} maxLength={200} value={password} onChange={(event) => setPassword(event.target.value)} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs outline-none focus:border-invoice-500" />
       </label>
       <label className="block">
         <span className="mb-1.5 block text-[11px] font-medium text-slate-600">Rol</span>
-        <select value={role} onChange={(event) => { if (isAppRole(event.target.value)) setRole(event.target.value); }} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs outline-none focus:border-applus-500">
+        <select value={role} onChange={(event) => { if (isAppRole(event.target.value)) setRole(event.target.value); }} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs outline-none focus:border-invoice-500">
           {appRoles.map((appRole) => <option key={appRole} value={appRole}>{roleNames[appRole]}</option>)}
         </select>
       </label>
-      <button disabled={saving} className="rounded-lg bg-applus-500 px-4 py-2.5 text-xs font-semibold text-white hover:bg-applus-600 disabled:opacity-60">Crear usuario</button>
+      <button disabled={saving} className="rounded-lg bg-invoice-500 px-4 py-2.5 text-xs font-semibold text-white hover:bg-invoice-600 disabled:opacity-60">Crear usuario</button>
     </form>
 
     {error && <p role="alert" className="mt-4 rounded-md bg-rose-50 px-3 py-2 text-xs text-rose-700">{error}</p>}
@@ -125,7 +125,7 @@ export function UserManagement({ currentUserId, onLogout }: {
                   </div>
                   {resetUserId === user.id && <form onSubmit={(event) => submitPasswordReset(event, user)} className="mt-2 flex justify-end gap-2">
                     <input type="password" autoComplete="new-password" required minLength={12} maxLength={200} value={resetPassword} onChange={(event) => setResetPassword(event.target.value)} aria-label={`Nueva contraseña para ${user.email}`} placeholder="Mínimo 12 caracteres" className="w-48 rounded-md border border-slate-200 px-2 py-1.5 text-xs" />
-                    <button disabled={saving} className="rounded-md bg-applus-500 px-2.5 py-1.5 text-[11px] font-semibold text-white disabled:opacity-60">Guardar</button>
+                    <button disabled={saving} className="rounded-md bg-invoice-500 px-2.5 py-1.5 text-[11px] font-semibold text-white disabled:opacity-60">Guardar</button>
                   </form>}
                 </td>
               </tr>;

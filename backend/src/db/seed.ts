@@ -1,12 +1,12 @@
 import { pool } from "./pool.js";
 
 const samples = [
-  ["Mantenimiento Planta Norte", "Acme Industrial", "450091823", "ALB-88421", 24500, "EUR", "Applus Servicios Técnicos", "Inspección y mantenimiento preventivo de equipos.", "Madrid", "2026-10", "Inspección", "IN_REVIEW"],
-  ["Inspección Línea 4", "Iberia Energía", "OC-2026-0084", "HES-11902", 18750, "EUR", "Applus Norcontrol", "Inspección reglamentaria de línea de producción.", "Bilbao", "2026-10", "Inspección", "SENT_TO_FINANCE"],
-  ["Auditoría de seguridad", "Grupo Horizonte", "PO-771204", "ALB-22031", 39200, "EUR", "Applus+ Seguridad", "Auditoría de seguridad y plan de acciones correctivas.", "Barcelona", "2026-09", "Auditoría", "IN_BILLING"],
-  ["Control ambiental Q3", "Aguas del Sur", "450092015", "HES-12018", 12800, "EUR", "Applus Environmental", "Seguimiento de indicadores ambientales del tercer trimestre.", "Sevilla", "2026-09", "Medio ambiente", "FINANCE_REJECTED"],
-  ["Certificación de equipos", "Logística Central", "OC-551908", "ALB-90155", 31500, "EUR", "Applus Certificación", "Certificación anual de equipos de elevación.", "Valencia", "2026-08", "Certificación", "FILED"],
-  ["Calibración instrumental", "TecnoFab España", null, null, 8600, "EUR", "Applus Metrology", "Calibración de instrumentación de laboratorio.", "Zaragoza", "2026-10", "Metrología", "DRAFT"]
+  ["Mantenimiento Planta Norte", "Acme Industrial", "450091823", "ALB-88421", 24500, "EUR", "invoice Servicios Técnicos", "Inspección y mantenimiento preventivo de equipos.", "Madrid", "2026-10", "Inspección", "IN_REVIEW"],
+  ["Inspección Línea 4", "Iberia Energía", "OC-2026-0084", "HES-11902", 18750, "EUR", "invoice Norcontrol", "Inspección reglamentaria de línea de producción.", "Bilbao", "2026-10", "Inspección", "SENT_TO_FINANCE"],
+  ["Auditoría de seguridad", "Grupo Horizonte", "PO-771204", "ALB-22031", 39200, "EUR", "invoice+ Seguridad", "Auditoría de seguridad y plan de acciones correctivas.", "Barcelona", "2026-09", "Auditoría", "IN_BILLING"],
+  ["Control ambiental Q3", "Aguas del Sur", "450092015", "HES-12018", 12800, "EUR", "invoice Environmental", "Seguimiento de indicadores ambientales del tercer trimestre.", "Sevilla", "2026-09", "Medio ambiente", "FINANCE_REJECTED"],
+  ["Certificación de equipos", "Logística Central", "OC-551908", "ALB-90155", 31500, "EUR", "invoice Certificación", "Certificación anual de equipos de elevación.", "Valencia", "2026-08", "Certificación", "FILED"],
+  ["Calibración instrumental", "TecnoFab España", null, null, 8600, "EUR", "invoice Metrology", "Calibración de instrumentación de laboratorio.", "Zaragoza", "2026-10", "Metrología", "DRAFT"]
 ] as const;
 
 try {

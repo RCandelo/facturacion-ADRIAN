@@ -43,9 +43,9 @@ export function SettingsPage({ currentUser }: SettingsPageProps) {
       </div>
 
       {/* SECCIÓN DE CONFIGURACIÓN DE MONEDA */}
-      <div className="rounded-xl border border-applus-200/80 bg-gradient-to-r from-orange-50/40 to-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)] md:p-6">
+      <div className="rounded-xl border border-invoice-200/80 bg-gradient-to-r from-orange-50/40 to-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)] md:p-6">
         <div className="flex items-center gap-2.5">
-          <div className="rounded-lg bg-applus-500 p-2 text-white shadow-sm">
+          <div className="rounded-lg bg-invoice-500 p-2 text-white shadow-sm">
             <Coins size={20} />
           </div>
           <div>
@@ -64,7 +64,7 @@ export function SettingsPage({ currentUser }: SettingsPageProps) {
             <select
               value={currency}
               onChange={(e) => setCurrency(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-xs font-medium text-slate-800 outline-none focus:border-applus-500 focus:ring-2 focus:ring-orange-100"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-xs font-medium text-slate-800 outline-none focus:border-invoice-500 focus:ring-2 focus:ring-orange-100"
             >
               {currencyOptions.map((opt) => (
                 <option key={opt.code} value={opt.code}>
@@ -95,7 +95,7 @@ export function SettingsPage({ currentUser }: SettingsPageProps) {
             type="button"
             disabled={saving}
             onClick={handleSaveCurrency}
-            className="inline-flex items-center gap-2 rounded-lg bg-applus-500 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-applus-600 disabled:opacity-60 transition"
+            className="inline-flex items-center gap-2 rounded-lg bg-invoice-500 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-invoice-600 disabled:opacity-60 transition"
           >
             <Save size={14} />
             <span>{saving ? "Guardando…" : "Guardar preferencia de moneda"}</span>
@@ -106,7 +106,7 @@ export function SettingsPage({ currentUser }: SettingsPageProps) {
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
           <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-            <Shield size={18} className="text-applus-500" />
+            <Shield size={18} className="text-invoice-500" />
             <span>Perfil y Sesión Actual</span>
           </div>
           <div className="mt-4 space-y-3 text-xs">

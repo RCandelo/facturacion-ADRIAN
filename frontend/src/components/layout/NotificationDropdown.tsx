@@ -94,7 +94,7 @@ export function NotificationDropdown({ onOpenInvoiceById }: NotificationDropdown
       >
         <Bell size={18} />
         {unreadCount > 0 && (
-          <span className="absolute right-1.5 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-applus-500 px-1 text-[10px] font-bold text-white shadow-sm ring-2 ring-white">
+          <span className="absolute right-1.5 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-invoice-500 px-1 text-[10px] font-bold text-white shadow-sm ring-2 ring-white">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
@@ -106,7 +106,7 @@ export function NotificationDropdown({ onOpenInvoiceById }: NotificationDropdown
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-slate-800">Notificaciones y Alertas</span>
               {unreadCount > 0 && (
-                <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-bold text-applus-600">
+                <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-bold text-invoice-600">
                   {unreadCount} nuevas
                 </span>
               )}
@@ -186,13 +186,13 @@ export function NotificationDropdown({ onOpenInvoiceById }: NotificationDropdown
                       <p className="mt-0.5 text-[11px] text-slate-600 leading-snug">
                         {item.description}
                       </p>
-                      <span className="mt-1.5 inline-block text-[10px] font-medium text-applus-600">
+                      <span className="mt-1.5 inline-block text-[10px] font-medium text-invoice-600">
                         Ver expediente →
                       </span>
                     </div>
 
                     {!item.read && (
-                      <span className="h-2 w-2 rounded-full bg-applus-500 shrink-0 mt-1.5" />
+                      <span className="h-2 w-2 rounded-full bg-invoice-500 shrink-0 mt-1.5" />
                     )}
                   </div>
                 );

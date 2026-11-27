@@ -59,7 +59,7 @@ export function CreateInvoiceModal({ onClose, onCreated }: {
           <select
             name="currency"
             defaultValue={getGlobalCurrency()}
-            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs outline-none focus:border-applus-500"
+            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs outline-none focus:border-invoice-500"
           >
             <option value="USD">USD ($ - Dólar estadounidense)</option>
             <option value="EUR">EUR (€ - Euro)</option>
@@ -69,9 +69,9 @@ export function CreateInvoiceModal({ onClose, onCreated }: {
           </select>
         </label>
       </div>
-      <label className="block"><span className="mb-1.5 block text-[11px] font-medium text-slate-600">Detalle del trabajo *</span><textarea name="workDescription" required rows={3} placeholder="Describe brevemente el servicio realizado" className="w-full resize-none rounded-lg border border-slate-200 px-3 py-2.5 text-xs outline-none focus:border-applus-500" /></label>
+      <label className="block"><span className="mb-1.5 block text-[11px] font-medium text-slate-600">Detalle del trabajo *</span><textarea name="workDescription" required rows={3} placeholder="Describe brevemente el servicio realizado" className="w-full resize-none rounded-lg border border-slate-200 px-3 py-2.5 text-xs outline-none focus:border-invoice-500" /></label>
       {error && <p role="alert" className="rounded-md bg-rose-50 px-3 py-2 text-xs text-rose-700">{error}</p>}
-      <div className="flex justify-end gap-2 border-t border-slate-100 pt-4"><button type="button" onClick={onClose} className="rounded-lg border border-slate-200 px-4 py-2.5 text-xs font-medium text-slate-600 hover:bg-slate-50">Cancelar</button><button disabled={saving} className="inline-flex items-center gap-2 rounded-lg bg-applus-500 px-4 py-2.5 text-xs font-semibold text-white hover:bg-applus-600 disabled:opacity-60">{saving && <LoaderCircle size={14} className="animate-spin" />}Crear borrador</button></div>
+      <div className="flex justify-end gap-2 border-t border-slate-100 pt-4"><button type="button" onClick={onClose} className="rounded-lg border border-slate-200 px-4 py-2.5 text-xs font-medium text-slate-600 hover:bg-slate-50">Cancelar</button><button disabled={saving} className="inline-flex items-center gap-2 rounded-lg bg-invoice-500 px-4 py-2.5 text-xs font-semibold text-white hover:bg-invoice-600 disabled:opacity-60">{saving && <LoaderCircle size={14} className="animate-spin" />}Crear borrador</button></div>
     </form>
   </ModalShell>;
 }
@@ -120,7 +120,7 @@ export function InvoiceDetail({ invoice, roles, onClose, onTransition, onRegiste
                   ? `${statusNames[event.previousState]} → ${statusNames[event.newState]}`
                   : event.action;
             return <div key={event.id} className="flex gap-3">
-              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-applus-500" />
+              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-invoice-500" />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap justify-between gap-2"><span className="text-xs font-medium text-slate-700">{title}</span><time className="text-[10px] text-slate-400">{formatDateTime(event.createdAt)}</time></div>
                 {event.details.reason && <p className="mt-1 text-[11px] text-slate-500">{event.details.reason}</p>}
@@ -133,9 +133,9 @@ export function InvoiceDetail({ invoice, roles, onClose, onTransition, onRegiste
       <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
         {invoice.status === "SENT_TO_FINANCE" && canManageFinance && <button onClick={() => setRejectionOpen((value) => !value)} className="rounded-lg border border-rose-200 px-3.5 py-2.5 text-xs font-medium text-rose-700 hover:bg-rose-50">Devolver a JP</button>}
         {invoice.status === "IN_REVIEW" && canManageProject && <button onClick={() => void onTransition(invoice, "PENDING_SUPPORTS")} className="rounded-lg border border-slate-200 px-3.5 py-2.5 text-xs font-medium text-slate-600 hover:bg-slate-50">Solicitar soportes</button>}
-        {invoice.status === "IN_REVIEW" && canManageProject && <button onClick={() => void onTransition(invoice, "SENT_TO_FINANCE")} className="inline-flex items-center gap-2 rounded-lg bg-applus-500 px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-applus-600">Enviar a Finanzas <ArrowRight size={14} /></button>}
+        {invoice.status === "IN_REVIEW" && canManageProject && <button onClick={() => void onTransition(invoice, "SENT_TO_FINANCE")} className="inline-flex items-center gap-2 rounded-lg bg-invoice-500 px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-invoice-600">Enviar a Finanzas <ArrowRight size={14} /></button>}
         {invoice.status === "IN_BILLING" && canManageFinance && <FinanceRegisterButton invoice={invoice} onRegistered={onRegistered} />}
-        {canAdvance && next && <button onClick={() => void onTransition(invoice, next.status)} className="inline-flex items-center gap-2 rounded-lg bg-applus-500 px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-applus-600">{next.label} <ArrowRight size={14} /></button>}
+        {canAdvance && next && <button onClick={() => void onTransition(invoice, next.status)} className="inline-flex items-center gap-2 rounded-lg bg-invoice-500 px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-invoice-600">{next.label} <ArrowRight size={14} /></button>}
         {!hasAction && <span className="self-center text-[11px] text-slate-400">Sin acciones disponibles</span>}
       </div>
     </div>
@@ -171,7 +171,7 @@ function FinanceRegisterButton({ invoice, onRegistered }: {
   }
 
   return <>
-    <button onClick={() => setOpen(true)} className="inline-flex items-center gap-2 rounded-lg bg-applus-500 px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-applus-600">Registrar factura <ArrowRight size={14} /></button>
+    <button onClick={() => setOpen(true)} className="inline-flex items-center gap-2 rounded-lg bg-invoice-500 px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-invoice-600">Registrar factura <ArrowRight size={14} /></button>
     {open && <ModalShell title="Registro de factura" subtitle={`Completa los datos de ${invoice.code}.`} onClose={() => setOpen(false)}>
       <form onSubmit={submit} className="space-y-3">
         <Field label="Número de factura *" name="invoiceNumber" placeholder="F-2026-001" required />
@@ -179,7 +179,7 @@ function FinanceRegisterButton({ invoice, onRegistered }: {
         <Field label="Número de radicado *" name="trackingNumber" placeholder="RAD-0001" required />
         <Field label="Fecha de radicación *" name="filedDate" type="date" required />
         {error && <p role="alert" className="text-xs text-rose-700">{error}</p>}
-        <div className="flex justify-end gap-2 pt-2"><button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-600">Cancelar</button><button disabled={saving} className="rounded-lg bg-applus-500 px-3 py-2 text-xs font-semibold text-white hover:bg-applus-600 disabled:opacity-60">{saving ? "Guardando…" : "Registrar datos"}</button></div>
+        <div className="flex justify-end gap-2 pt-2"><button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-600">Cancelar</button><button disabled={saving} className="rounded-lg bg-invoice-500 px-3 py-2 text-xs font-semibold text-white hover:bg-invoice-600 disabled:opacity-60">{saving ? "Guardando…" : "Registrar datos"}</button></div>
       </form>
     </ModalShell>}
   </>;
@@ -303,7 +303,7 @@ function InvoiceDocumentsSection({
     <div className="rounded-lg border border-slate-200 bg-white p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Paperclip size={16} className="text-applus-500" />
+          <Paperclip size={16} className="text-invoice-500" />
           <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700">
             Documentos y Soportes Adjuntos ({documents.length})
           </h3>
@@ -313,7 +313,7 @@ function InvoiceDocumentsSection({
             <select
               value={selectedDocType}
               onChange={(e) => setSelectedDocType(e.target.value as DocumentType)}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-applus-500"
+              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-invoice-500"
             >
               <option value="ALBARAN">Albarán / HES</option>
               <option value="PEDIDO">Pedido / PO</option>
@@ -333,7 +333,7 @@ function InvoiceDocumentsSection({
               type="button"
               disabled={uploading}
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-applus-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-applus-600 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-invoice-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-invoice-600 disabled:opacity-60"
             >
               {uploading ? (
                 <>
@@ -359,7 +359,7 @@ function InvoiceDocumentsSection({
 
       {loading ? (
         <div className="flex items-center justify-center py-6 text-slate-400">
-          <LoaderCircle size={18} className="animate-spin text-applus-500" />
+          <LoaderCircle size={18} className="animate-spin text-invoice-500" />
           <span className="ml-2 text-xs">Cargando adjuntos…</span>
         </div>
       ) : documents.length === 0 ? (

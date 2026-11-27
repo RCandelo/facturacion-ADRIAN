@@ -96,7 +96,7 @@ export function ProjectsPage({ invoices, onNavigateToInvoices }: ProjectsPagePro
           >
             <div>
               <div className="flex items-start justify-between gap-3">
-                <div className="rounded-lg bg-orange-50 p-2 text-applus-500">
+                <div className="rounded-lg bg-orange-50 p-2 text-invoice-500">
                   <BriefcaseBusiness size={20} />
                 </div>
                 <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
@@ -126,7 +126,7 @@ export function ProjectsPage({ invoices, onNavigateToInvoices }: ProjectsPagePro
             <div className="mt-5 border-t border-slate-100 pt-3">
               <button
                 onClick={() => onNavigateToInvoices(proj.name)}
-                className="inline-flex w-full items-center justify-between text-xs font-semibold text-applus-600 hover:text-applus-700"
+                className="inline-flex w-full items-center justify-between text-xs font-semibold text-invoice-600 hover:text-invoice-700"
               >
                 <span>Ver expedientes de este proyecto</span>
                 <ArrowRight size={14} />

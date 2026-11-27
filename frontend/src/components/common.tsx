@@ -30,7 +30,7 @@ export function NavItem({ icon, label, active = false, count, onClick, disabled 
         active ? "bg-white/10 font-medium text-white" : "text-slate-400 hover:bg-white/[0.06] hover:text-slate-200"
       } ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
     >
-      <span className={active ? "text-applus-500" : ""}>{icon}</span>
+      <span className={active ? "text-invoice-500" : ""}>{icon}</span>
       <span className="flex-1">{label}</span>
       {count !== undefined && count > 0 && (
         <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] text-slate-300">{count}</span>
@@ -60,7 +60,7 @@ export function FlowCard({ label, value, tint }: { label: string; value?: number
 
 export function FilterTab({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return <button onClick={onClick} className={`relative whitespace-nowrap px-3 py-3.5 text-[11px] transition ${active ? "font-semibold text-[#263d55]" : "text-slate-500 hover:text-slate-800"}`}>
-    {label}{active && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-t bg-applus-500" />}
+    {label}{active && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-t bg-invoice-500" />}
   </button>;
 }
 
@@ -77,7 +77,7 @@ export function Field({ label, name, type = "text", placeholder, required, min, 
   min?: string;
   step?: string;
 }) {
-  return <label className="block"><span className="mb-1.5 block text-[11px] font-medium text-slate-600">{label}</span><input name={name} type={type} placeholder={placeholder} required={required} min={min} step={step} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs outline-none transition placeholder:text-slate-400 focus:border-applus-500 focus:ring-2 focus:ring-applus-50" /></label>;
+  return <label className="block"><span className="mb-1.5 block text-[11px] font-medium text-slate-600">{label}</span><input name={name} type={type} placeholder={placeholder} required={required} min={min} step={step} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs outline-none transition placeholder:text-slate-400 focus:border-invoice-500 focus:ring-2 focus:ring-invoice-50" /></label>;
 }
 
 export function Detail({ label, value }: { label: string; value: string }) {

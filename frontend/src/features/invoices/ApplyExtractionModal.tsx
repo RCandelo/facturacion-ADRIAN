@@ -79,7 +79,7 @@ export function ApplyExtractionModal({
                   type="checkbox"
                   checked={applyPO}
                   onChange={(e) => setApplyPO(e.target.checked)}
-                  className="rounded text-applus-500 focus:ring-applus-500"
+                  className="rounded text-invoice-500 focus:ring-invoice-500"
                 />
                 <span className="text-slate-600 font-medium">Pedido (PO):</span>
               </div>
@@ -94,7 +94,7 @@ export function ApplyExtractionModal({
                   type="checkbox"
                   checked={applyDN}
                   onChange={(e) => setApplyDN(e.target.checked)}
-                  className="rounded text-applus-500 focus:ring-applus-500"
+                  className="rounded text-invoice-500 focus:ring-invoice-500"
                 />
                 <span className="text-slate-600 font-medium">Albarán / HES:</span>
               </div>
@@ -109,7 +109,7 @@ export function ApplyExtractionModal({
                   type="checkbox"
                   checked={applyAmount}
                   onChange={(e) => setApplyAmount(e.target.checked)}
-                  className="rounded text-applus-500 focus:ring-applus-500"
+                  className="rounded text-invoice-500 focus:ring-invoice-500"
                 />
                 <span className="text-slate-600 font-medium">Importe detectado:</span>
               </div>
@@ -126,7 +126,7 @@ export function ApplyExtractionModal({
                   type="checkbox"
                   checked={applyDate}
                   onChange={(e) => setApplyDate(e.target.checked)}
-                  className="rounded text-applus-500 focus:ring-applus-500"
+                  className="rounded text-invoice-500 focus:ring-invoice-500"
                 />
                 <span className="text-slate-600 font-medium">Fecha detectada:</span>
               </div>
@@ -166,7 +166,7 @@ export function ApplyExtractionModal({
             type="button"
             disabled={loading || (!applyPO && !applyDN && !applyAmount && !applyDate)}
             onClick={() => void handleApply()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-applus-500 px-4 py-2 text-xs font-semibold text-white hover:bg-applus-600 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-invoice-500 px-4 py-2 text-xs font-semibold text-white hover:bg-invoice-600 disabled:opacity-50"
           >
             {loading ? <LoaderCircle size={13} className="animate-spin" /> : <Check size={14} />}
             <span>Aplicar al expediente</span>

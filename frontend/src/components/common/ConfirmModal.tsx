@@ -46,7 +46,7 @@ export function ConfirmModal({
             className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white transition disabled:opacity-60 ${
               isDestructive
                 ? "bg-rose-600 hover:bg-rose-700"
-                : "bg-applus-500 hover:bg-applus-600"
+                : "bg-invoice-500 hover:bg-invoice-600"
             }`}
           >
             {loading && <LoaderCircle size={13} className="animate-spin" />}

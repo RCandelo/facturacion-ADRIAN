@@ -54,7 +54,7 @@ export function MainLayout({
 
           <footer className="mt-14 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/60 py-6 text-[10px] text-slate-400">
             <span>
-              © {new Date().getFullYear()} Applus+ · Sistema de Gestión y Trazabilidad de Facturación (SGTF)
+              © {new Date().getFullYear()} invoice+ · Sistema de Gestión y Trazabilidad de Facturación (SGTF)
             </span>
             <span>Plataforma modular de control financiero</span>
           </footer>

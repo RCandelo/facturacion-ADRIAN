@@ -61,7 +61,7 @@ export function Navbar({
           {subpageTitle && (
             <>
               <span className="mx-2 text-slate-300">/</span>
-              <span className="font-semibold text-applus-600">{subpageTitle}</span>
+              <span className="font-semibold text-invoice-600">{subpageTitle}</span>
             </>
           )}
         </div>
@@ -83,7 +83,7 @@ export function Navbar({
           aria-label="Cerrar sesión"
           className="flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100"
         >
-          <div className="grid h-8 w-8 place-items-center rounded-full bg-applus-50 text-[11px] font-semibold text-applus-700">
+          <div className="grid h-8 w-8 place-items-center rounded-full bg-invoice-50 text-[11px] font-semibold text-invoice-700">
             {initials}
           </div>
           <span className="hidden text-xs font-medium text-slate-600 sm:inline">{displayName}</span>
